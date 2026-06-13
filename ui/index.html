@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HH Control Room</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="ambient-scene" aria-hidden="true">
+    <canvas class="particle-canvas" id="particleCanvas"></canvas>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <main class="shell">
+    <header class="toolbar">
+      <div class="toolbar-copy">
+        <p class="eyebrow">HH monitoring console</p>
+        <h1>HH Control Room</h1>
+        <p class="toolbar-text">
+          Операционный экран для мониторинга automation, логов, export-состояния и активных откликов.
+        </p>
+      </div>
+      <div class="toolbar-actions">
+        <div class="status-badge" id="heroStatus">Подключение…</div>
+        <div class="toolbar-buttons">
+          <div class="chip" id="searchChip">Поиск: —</div>
+          <button class="ghost-button" id="refreshButton" type="button">Обновить сейчас</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid operations-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Health Center</p>
+            <h2>Состояние системы</h2>
+          </div>
+          <div class="mini-note" id="snapshotUpdatedAt">Snapshot: —</div>
+        </div>
+        <div class="health-hero" id="healthHero"></div>
+        <div class="metric-grid" id="healthMetrics"></div>
+        <div class="meta-row" id="metaRow"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Automation</p>
+            <h2>Ручной запуск задач</h2>
+          </div>
+        </div>
+        <div class="task-grid" id="taskGrid"></div>
+      </article>
+    </section>
+
+    <section class="panel alert-panel">
+      <div class="panel-header">
+        <div>
+          <p class="panel-kicker">Alerts</p>
+          <h2>Предупреждения и риски</h2>
+        </div>
+        <div class="mini-note" id="alertSummary">0 alerts</div>
+      </div>
+      <div class="alert-list" id="alertList"></div>
+    </section>
+
+    <section class="grid monitor-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Jobs</p>
+            <h2>Монитор запусков</h2>
+          </div>
+        </div>
+        <div class="job-summary-grid" id="jobSummaryGrid"></div>
+        <div class="table-wrap compact-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Started</th>
+                <th>Finished</th>
+                <th>Exit</th>
+                <th>Log</th>
+              </tr>
+            </thead>
+            <tbody id="jobMonitorTable"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">History</p>
+            <h2>Последние запуски UI-сессии</h2>
+          </div>
+        </div>
+        <div class="table-wrap compact-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Started</th>
+                <th>Finished</th>
+                <th>Exit</th>
+                <th>Log</th>
+              </tr>
+            </thead>
+            <tbody id="jobHistoryTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid analytics-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Pipeline</p>
+            <h2>Аналитика пайплайна</h2>
+          </div>
+          <a class="text-link" href="/exports/history/hh_export_runs.csv" target="_blank" rel="noreferrer">История CSV</a>
+        </div>
+        <div class="metric-grid pipeline-grid" id="pipelineMetrics"></div>
+        <div class="chart-frame">
+          <svg id="historyChart" viewBox="0 0 840 260" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="history-strip" id="historyStrip"></div>
+      </article>
+
+      <article class="panel compact-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">States</p>
+            <h2>Активные переговоры по стадиям</h2>
+          </div>
+        </div>
+        <div class="stack-bars" id="stateBars"></div>
+      </article>
+    </section>
+
+    <section class="panel negotiations-panel">
+      <div class="panel-header">
+        <div>
+          <p class="panel-kicker">Negotiations</p>
+          <h2>Основная таблица активных вакансий</h2>
+        </div>
+        <div class="artifact-summary-inline" id="negotiationSummary"></div>
+      </div>
+      <div class="negotiation-controls" id="negotiationControls"></div>
+      <div class="table-wrap sticky-table-wrap">
+        <table class="negotiations-table">
+          <thead>
+            <tr>
+              <th>Updated</th>
+              <th>Created</th>
+              <th>Status</th>
+              <th>Employer</th>
+              <th>Vacancy</th>
+              <th>Resume</th>
+            </tr>
+          </thead>
+          <tbody id="negotiationsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid diagnostics-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Diagnostics</p>
+            <h2>Последние error lines</h2>
+          </div>
+          <div class="mini-note" id="errorSummary">0 lines</div>
+        </div>
+        <div class="error-list" id="errorList"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Diagnostics</p>
+            <h2>Главные файлы экспорта</h2>
+          </div>
+        </div>
+        <div class="download-list" id="downloadList"></div>
+      </article>
+    </section>
+
+    <section class="grid logs-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Logs</p>
+            <h2>hh.log</h2>
+          </div>
+          <div class="panel-actions">
+            <div class="mini-note" id="hhLogPath">—</div>
+            <button class="ghost-link ghost-link-button" type="button" data-log-toggle="hh">errors only</button>
+          </div>
+        </div>
+        <div class="log-box" id="hhLogBox"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Logs</p>
+            <h2>hh.launchd.log</h2>
+          </div>
+          <div class="panel-actions">
+            <div class="mini-note" id="launchdLogPath">—</div>
+            <button class="ghost-link ghost-link-button" type="button" data-log-toggle="launchd">errors only</button>
+          </div>
+        </div>
+        <div class="log-box" id="launchdLogBox"></div>
+      </article>
+    </section>
+
+    <section class="grid support-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Employers</p>
+            <h2>Где сконцентрированы отклики</h2>
+          </div>
+        </div>
+        <div class="leaderboard" id="employerBoard"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Recent Skips</p>
+            <h2>Недавние пропуски</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Когда</th>
+                <th>Работодатель</th>
+                <th>Вакансия</th>
+                <th>Причина</th>
+              </tr>
+            </thead>
+            <tbody id="skippedTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid support-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Recent Contacts</p>
+            <h2>Недавние найденные контакты</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Когда</th>
+                <th>Работодатель</th>
+                <th>Вакансия</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody id="contactsTable"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel export-panel" id="exportStudio">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Export Lab</p>
+            <h2 id="exportStageTitle">Интерактивный просмотр экспортов</h2>
+            <p class="export-stage-description" id="exportStageDescription">
+              Вторичный аналитический слой для preview экспортированных артефактов.
+            </p>
+          </div>
+          <div class="artifact-actions" id="exportToolbar"></div>
+        </div>
+        <div class="export-nav" id="exportNav"></div>
+        <div class="export-stage" id="exportStage">
+          <div class="artifact-empty">
+            Экспортов пока нет. Сначала запусти сбор статистики.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid artifact-grid">
+      <article class="panel artifact-browser">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Artifact Registry</p>
+            <h2>Все артефакты</h2>
+          </div>
+          <div class="artifact-summary-inline" id="artifactSummary"></div>
+        </div>
+        <div class="artifact-controls">
+          <div class="filter-row" id="artifactFilters"></div>
+          <label class="search-field">
+            <span>Поиск по имени файла</span>
+            <input id="artifactSearch" type="search" placeholder="snapshot, csv, history, log">
+          </label>
+        </div>
+        <div class="artifact-list" id="artifactList"></div>
+      </article>
+
+      <article class="panel artifact-viewer">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Preview</p>
+            <h2 id="artifactTitle">Выбери артефакт</h2>
+            <p class="artifact-path" id="artifactPath">—</p>
+          </div>
+          <div class="artifact-actions" id="artifactActions"></div>
+        </div>
+        <div class="artifact-meta" id="artifactMeta"></div>
+        <div class="artifact-preview" id="artifactPreview">
+          <div class="artifact-empty">
+            Каталог появится после обновления данных. Справа будет preview выбранного файла.
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

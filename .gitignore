@@ -1,0 +1,43 @@
+*.pyc
+__pycache__/
+.DS_Store
+
+# Private candidate data
+profile.md
+hh_resume.md
+resume_*.docx
+resume_*.pdf
+
+# Private message templates
+letters/*.txt
+!letters/*.example.txt
+
+# Generated hh exports and local run logs
+exports/
+*.log
+*.jsonl
+
+# hh-applicant-tool local secrets/state
+config/
+config.json
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Local secrets and auth state
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*cookie*
+*cookies*
+*session*
+*auth-state*
+storage_state*.json
+
+# Local machine launchd files
+scripts/com.hh.*.plist
+!scripts/com.hh.*.plist.template
