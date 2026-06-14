@@ -28,12 +28,20 @@ def parse_args() -> argparse.Namespace:
 
 def run_hh_json(hh_bin: str, config_dir: str, *args: str) -> Any:
     cmd = [hh_bin, "-c", config_dir, *args]
-    result = subprocess.run(
-        cmd,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            cmd,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        details = (exc.stderr or exc.stdout or "").strip()
+        if not details:
+            details = f"command exited with status {exc.returncode}"
+        raise RuntimeError(
+            "hh-applicant-tool failed while exporting stats: " + details
+        ) from exc
     return json.loads(result.stdout)
 
 

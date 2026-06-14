@@ -24,10 +24,13 @@ There is no package manager or application build system configured. Useful local
 - `open resume_en.pdf` or `open resume_ru.pdf` previews local exported files on macOS.
 - `bash scripts/run_apply.sh` runs the hh apply wrapper manually.
 - `bash scripts/run_update.sh` runs the hh resume update wrapper manually.
+- `bash scripts/run_ui.sh` starts the local hh Web UI on `127.0.0.1:8765`.
 - `bash scripts/setup_launchd.sh` installs or reloads launchd agents.
 - `bash scripts/uninstall_launchd.sh` removes launchd agents.
 
 If you add a repeatable export workflow for resumes or letters, document it here and prefer a simple command such as `make export` or a script under `scripts/`.
+
+To restart the local Web UI, check the listener with `lsof -nP -iTCP:8765 -sTCP:LISTEN`, stop the old PID with `kill <PID>`, then run `bash scripts/run_ui.sh` from the repository root. Verify it with `curl -I http://127.0.0.1:8765`.
 
 ## Coding Style & Naming Conventions
 
